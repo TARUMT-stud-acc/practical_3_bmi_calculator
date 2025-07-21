@@ -2,8 +2,10 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 
+import 'info.dart';
+
 void main() {
-  runApp(const MyApp());  // main function
+  runApp(const MyApp()); // main function
 }
 
 class MyApp extends StatelessWidget {
@@ -59,7 +61,7 @@ class MyHomePage extends StatefulWidget {
 class _MyHomePageState extends State<MyHomePage> {
   double _weight = 0.0;
   double _height = 0.0;
-  double _bmi =0.0;
+  double _bmi = 0.0;
 
   String _bmiOutput = '';
   String _bmiImage = 'assets/images/empty.png';
@@ -77,17 +79,15 @@ class _MyHomePageState extends State<MyHomePage> {
         title: Text(widget.title),
       ),
       body: Center(
-
         child: Padding(
           padding: const EdgeInsets.all(8.0),
           child: Column(
-
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
               Stack(
                 fit: StackFit.loose,
                 alignment: AlignmentDirectional.center,
-                children:[
+                children: [
                   Container(
                     width: 160,
                     height: 160,
@@ -104,71 +104,83 @@ class _MyHomePageState extends State<MyHomePage> {
                     alignment: AlignmentDirectional.center,
 
                     child: _bmi == 0.0
-                        ? Text( // if true
-                          textAlign: TextAlign.center,
-                          'Enter weight and height to calculate BMI',
-                          style: TextStyle(fontSize: 12, color: Colors.orange),
-                        ):Text('')
-                  )
+                        ? Text(
+                            // if true
+                            textAlign: TextAlign.center,
+                            'Enter weight and height to calculate BMI',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: Colors.orange,
+                            ),
+                          )
+                        : Text(''),
+                  ),
                 ],
               ),
-              const Text(
-                'Your BMI is:'
-              ),
-              Text(
-                _bmiOutput,
-                style: Theme.of(context).textTheme.displaySmall,
+              const Text('Your BMI is:'),
+              Text(_bmiOutput, style: Theme.of(context).textTheme.displaySmall),
+              TextField(
+                controller: _weightCtrl,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(labelText: 'Enter weight (kg)'),
               ),
               TextField(
-                controller: _weightCtrl ,
+                controller: _heightCtrl,
                 keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                  labelText: 'Enter weight (kg)'
-                ),
+                decoration: InputDecoration(labelText: 'Enter height (meter)'),
               ),
-              TextField(
-                controller: _heightCtrl ,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(
-                    labelText: 'Enter height (meter)'
-                ),
+              Expanded(child: SizedBox(height: double.infinity)),
+              IconButton(
+                icon: Icon(Icons.info),
+                iconSize: 48,
+                color: Colors.orangeAccent,
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => Info(bmi: _bmiOutput)),
+                  );
+                },
               ),
               Row(
-                mainAxisAlignment: MainAxisAlignment.center ,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   ElevatedButton(onPressed: _resetScreen, child: Text('Reset')),
-                  ElevatedButton(onPressed: _calculateBMI, child: Text('Calculate'))
+                  ElevatedButton(
+                    onPressed: _calculateBMI,
+                    child: Text('Calculate'),
+                  ),
                 ],
-              )
+              ),
             ],
           ),
         ),
       ),
     );
   }
-  void _calculateBMI(){
+
+  void _calculateBMI() {
     _weight = double.tryParse(_weightCtrl.text)!;
     _height = double.tryParse(_heightCtrl.text)!;
 
     setState(() {
-      _bmi = _weight/ pow(_height, 2);
+      _bmi = _weight / pow(_height, 2);
 
-      if(_bmi < 15.5){
+      if (_bmi < 18.5) {
         _bmiImage = 'assets/images/under.png';
         _bmiOutput = '${_bmi.toStringAsFixed(2)} [Underweight]';
-
-      }else if(_bmi > 25){
+      } else if (_bmi > 25) {
         _bmiImage = 'assets/images/over.png';
         _bmiOutput = '${_bmi.toStringAsFixed(2)} [Over]';
-      }else{
+      } else {
         _bmiImage = 'assets/images/normal.png';
         _bmiOutput = '${_bmi.toStringAsFixed(2)} [Normal]';
       }
     });
   }
 
-  void _resetScreen(){
-    _weightCtrl.clear();  //need to clear because user's input will store inside the controller
+  void _resetScreen() {
+    _weightCtrl
+        .clear(); //need to clear because user's input will store inside the controller
     _heightCtrl.clear();
 
     setState(() {
@@ -179,7 +191,8 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   @override
-  void dispose() {  // get rid of memory
+  void dispose() {
+    // get rid of memory
     // TODO: implement dispose
     _weightCtrl.dispose();
     _heightCtrl.dispose();
